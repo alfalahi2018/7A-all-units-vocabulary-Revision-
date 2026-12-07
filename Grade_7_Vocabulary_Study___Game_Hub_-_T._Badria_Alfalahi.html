@@ -1,0 +1,1275 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grade 7 Vocabulary Study & Game Hub | T. Badria Alfalahi</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Fredoka & Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Tone.js for Synthesized Sound Effects -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <!-- JSZip for SCORM Export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            transition: background 0.5s ease;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        h1, h2, h3, .brand-font {
+            font-family: 'Fredoka', sans-serif;
+        }
+        /* Unit-Specific Dynamic Themes */
+        body.theme-u1 {
+            background: linear-gradient(135deg, #2e1065 0%, #581c87 45%, #311042 100%);
+        }
+        body.theme-u2 {
+            background: linear-gradient(135deg, #064e3b 0%, #065f46 50%, #14532d 100%);
+        }
+        body.theme-u3 {
+            background: linear-gradient(135deg, #0c4a6e 0%, #0369a1 50%, #1e3a8a 100%);
+        }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(12px);
+            box-shadow: 0 16px 36px -8px rgba(0, 0, 0, 0.25);
+        }
+        @keyframes popIn {
+            0% { transform: scale(0.85); opacity: 0; }
+            70% { transform: scale(1.04); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-7px); }
+            75% { transform: translateX(7px); }
+        }
+        .animate-shake {
+            animation: shake 0.35s ease-in-out;
+        }
+        .flip-card {
+            perspective: 900px;
+        }
+        .flip-card-inner {
+            transition: transform 0.5s;
+            transform-style: preserve-3d;
+        }
+        .flip-card.flipped .flip-card-inner {
+            transform: rotateY(180deg);
+        }
+        .flip-front, .flip-back {
+            backface-visibility: hidden;
+        }
+        .flip-back {
+            transform: rotateY(180deg);
+        }
+    </style>
+</head>
+<body class="theme-u1 text-slate-800 pb-16">
+
+    <!-- Sticky Header -->
+    <header class="bg-slate-950/70 backdrop-blur-md text-white border-b border-white/15 sticky top-0 z-40">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div id="headerBadgeIcon" class="w-11 h-11 rounded-2xl bg-amber-400 text-slate-950 flex items-center justify-center text-2xl shadow-lg">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <h1 class="text-lg sm:text-2xl font-bold tracking-tight">Grade 7 Vocabulary Quest</h1>
+                        <span class="bg-amber-400/20 border border-amber-300/40 text-amber-200 text-xs font-bold px-2.5 py-0.5 rounded-full">Units 1–3</span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-300">
+                        <i class="fa-solid fa-chalkboard-user text-amber-300 mr-1"></i> Prepared by: <span class="font-bold text-white">T. Badria Alfalahi</span>
+                    </p>
+                </div>
+            </div>
+
+            <!-- Controls & Stats -->
+            <div class="flex items-center gap-2 sm:gap-2.5 ml-auto">
+                <button onclick="exportScormZip()" class="px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs sm:text-sm shadow transition flex items-center gap-1.5" title="Download SCORM 1.2 ZIP">
+                    <i class="fa-solid fa-file-zipper"></i>
+                    <span class="hidden sm:inline">SCORM</span>
+                </button>
+                <button onclick="openSpinnerModal()" class="px-3 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs sm:text-sm shadow transition flex items-center gap-1.5" title="Student Name Spinner">
+                    <i class="fa-solid fa-dharmachakra fa-spin" style="animation-duration: 9s;"></i>
+                    <span>Wheel</span>
+                </button>
+                <div class="bg-white/10 px-3 py-1.5 rounded-xl border border-white/15 flex items-center gap-1.5" title="Current Streak">
+                    <i class="fa-solid fa-fire text-orange-400"></i>
+                    <span id="streakDisplay" class="font-bold text-sm">0</span>
+                </div>
+                <div class="bg-white/10 px-3 py-1.5 rounded-xl border border-white/15 flex items-center gap-1.5" title="Stars Earned">
+                    <i class="fa-solid fa-star text-amber-400"></i>
+                    <span id="scoreDisplay" class="font-bold text-sm">0</span>
+                </div>
+                <button onclick="toggleSound()" class="p-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 transition" title="Toggle Sound">
+                    <i id="soundIcon" class="fa-solid fa-volume-high"></i>
+                </button>
+            </div>
+        </div>
+        <div class="w-full bg-white/10 h-1.5">
+            <div id="globalProgress" class="bg-gradient-to-r from-amber-400 via-emerald-400 to-cyan-300 h-1.5 transition-all duration-500" style="width: 0%"></div>
+        </div>
+    </header>
+
+    <!-- Floating Feedback Toast -->
+    <div id="feedbackToast" class="fixed bottom-5 right-5 left-5 sm:left-auto sm:w-96 z-50 pointer-events-none transform translate-y-28 opacity-0 transition-all duration-300">
+        <div id="toastCard" class="rounded-2xl p-4 shadow-2xl border-2 flex items-start gap-3 bg-white">
+            <div id="toastIcon" class="w-10 h-10 rounded-xl flex items-center justify-center text-lg shrink-0 mt-0.5"></div>
+            <div>
+                <h4 id="toastTitle" class="font-bold text-sm sm:text-base"></h4>
+                <p id="toastMessage" class="text-xs sm:text-sm text-slate-600 mt-0.5 leading-snug"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Student Name Spinner Modal -->
+    <div id="spinnerModal" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-2xl w-full p-6 shadow-2xl animate-pop max-h-[92vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-3 mb-4">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-dharmachakra"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-bold text-slate-900">Student Name Spinner</h3>
+                        <p class="text-xs text-slate-500">Pick a student to play the next vocabulary challenge!</p>
+                    </div>
+                </div>
+                <button onclick="closeSpinnerModal()" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+                <div class="flex flex-col items-center">
+                    <div class="relative w-64 h-64 flex items-center justify-center">
+                        <div class="absolute -top-3 z-20 text-rose-600 text-3xl drop-shadow"><i class="fa-solid fa-caret-down"></i></div>
+                        <canvas id="wheelCanvas" class="w-full h-full rounded-full shadow-xl border-4 border-white"></canvas>
+                        <button id="spinBtn" onclick="spinWheel()" class="absolute z-10 w-16 h-16 rounded-full bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-xs uppercase border-4 border-amber-400 shadow-lg">SPIN!</button>
+                    </div>
+                    <div id="winnerBanner" class="mt-4 w-full text-center p-3 rounded-2xl bg-amber-50 border-2 border-amber-300 hidden">
+                        <span class="text-xs font-bold uppercase text-amber-700 block">Selected Champion</span>
+                        <span id="winnerName" class="text-xl font-extrabold text-slate-900"></span>
+                    </div>
+                </div>
+                <div>
+                    <label class="text-sm font-bold text-slate-700 mb-1.5 flex justify-between">
+                        <span>Student Names</span>
+                        <span id="nameCountBadge" class="text-xs bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded-full">0</span>
+                    </label>
+                    <textarea id="studentNamesInput" rows="7" oninput="updateWheelNames()" class="w-full rounded-2xl border-2 border-slate-200 focus:border-indigo-500 focus:outline-none p-3 text-sm font-medium resize-none">Sara
+Ahmed
+Mona
+Khalid
+Fatma
+Yousef
+Noora
+Salim</textarea>
+                    <div class="flex justify-between gap-2 mt-3">
+                        <button onclick="removeSelectedWinner()" id="removeWinnerBtn" disabled class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 disabled:opacity-40 text-rose-700 font-bold text-xs">
+                            <i class="fa-solid fa-user-minus mr-1"></i> Remove Chosen
+                        </button>
+                        <button onclick="spinWheel()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm shadow">
+                            <i class="fa-solid fa-play mr-1"></i> Spin
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Hub -->
+    <main class="max-w-6xl mx-auto px-4 pt-6">
+
+        <!-- Step 1: Unit World Selector -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4 mb-6">
+            <button onclick="selectUnit('u1')" id="unitBtn-u1" class="unit-card text-left p-4 sm:p-5 rounded-3xl transition-all border-2 bg-white border-amber-400 shadow-xl transform -translate-y-1">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-purple-100 text-purple-800">UNIT 1 • SPOTLIGHT THEME</span>
+                    <span class="text-2xl">🎭</span>
+                </div>
+                <h2 class="text-xl font-bold text-slate-900">Entertainment &amp; Adventure</h2>
+                <p class="text-xs text-slate-600 mt-1">Jobs in TV/Showbiz, Fun Places &amp; Adventure Gear (30 words)</p>
+                <div class="mt-3 flex items-center justify-between text-xs font-bold text-purple-700">
+                    <span id="prog-u1">0 / 4 Stages Cleared</span>
+                    <span>Enter Stage <i class="fa-solid fa-arrow-right ml-1"></i></span>
+                </div>
+            </button>
+
+            <button onclick="selectUnit('u2')" id="unitBtn-u2" class="unit-card text-left p-4 sm:p-5 rounded-3xl transition-all border-2 bg-white/85 hover:bg-white border-transparent shadow-md">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800">UNIT 2 • SAFARI THEME</span>
+                    <span class="text-2xl">🐆</span>
+                </div>
+                <h2 class="text-xl font-bold text-slate-900">Awesome Animals</h2>
+                <p class="text-xs text-slate-600 mt-1">Animal Body Parts, Wild Actions &amp; Classification (29 words)</p>
+                <div class="mt-3 flex items-center justify-between text-xs font-bold text-emerald-700">
+                    <span id="prog-u2">0 / 4 Stages Cleared</span>
+                    <span>Enter Jungle <i class="fa-solid fa-arrow-right ml-1"></i></span>
+                </div>
+            </button>
+
+            <button onclick="selectUnit('u3')" id="unitBtn-u3" class="unit-card text-left p-4 sm:p-5 rounded-3xl transition-all border-2 bg-white/85 hover:bg-white border-transparent shadow-md">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-sky-100 text-sky-800">UNIT 3 • EXPLORER THEME</span>
+                    <span class="text-2xl">✈️</span>
+                </div>
+                <h2 class="text-xl font-bold text-slate-900">Travel &amp; Journeys</h2>
+                <p class="text-xs text-slate-600 mt-1">Holiday Equipment, Transport Verbs &amp; Target Words (35 words)</p>
+                <div class="mt-3 flex items-center justify-between text-xs font-bold text-sky-700">
+                    <span id="prog-u3">0 / 4 Stages Cleared</span>
+                    <span>Take Off <i class="fa-solid fa-arrow-right ml-1"></i></span>
+                </div>
+            </button>
+        </div>
+
+        <!-- Step 2: Game Stages Bar -->
+        <div class="glass-panel rounded-3xl p-4 sm:p-5 mb-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 pb-3 border-b border-slate-200/80">
+                <div>
+                    <span id="activeUnitTag" class="text-xs font-extrabold uppercase tracking-wider text-purple-700">Unit 1: Entertainment &amp; Adventure</span>
+                    <h3 id="activeStageTitle" class="text-xl sm:text-2xl font-bold text-slate-900">Stage 1: Illustrated Study Flashcards</h3>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="shuffleCurrentStage()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-shuffle"></i> New Round
+                    </button>
+                </div>
+            </div>
+
+            <!-- 4 Interactive Stages -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+                <button onclick="selectStage(1)" id="stageBtn-1" class="stage-btn p-3 rounded-2xl border-2 border-amber-400 bg-amber-50 text-left transition flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-amber-400 text-slate-950 font-extrabold flex items-center justify-center shrink-0">1</div>
+                    <div>
+                        <span class="block text-xs font-extrabold text-amber-800 uppercase">Study Mode</span>
+                        <span class="font-bold text-sm text-slate-900">Visual Cards</span>
+                    </div>
+                </button>
+                <button onclick="selectStage(2)" id="stageBtn-2" class="stage-btn p-3 rounded-2xl border-2 border-slate-200 bg-white hover:bg-slate-50 text-left transition flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-indigo-100 text-indigo-700 font-extrabold flex items-center justify-center shrink-0">2</div>
+                    <div>
+                        <span class="block text-xs font-extrabold text-indigo-600 uppercase">Game 1</span>
+                        <span class="font-bold text-sm text-slate-900">Picture Quiz</span>
+                    </div>
+                </button>
+                <button onclick="selectStage(3)" id="stageBtn-3" class="stage-btn p-3 rounded-2xl border-2 border-slate-200 bg-white hover:bg-slate-50 text-left transition flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 font-extrabold flex items-center justify-center shrink-0">3</div>
+                    <div>
+                        <span class="block text-xs font-extrabold text-emerald-600 uppercase">Game 2</span>
+                        <span class="font-bold text-sm text-slate-900">Memory Pairs</span>
+                    </div>
+                </button>
+                <button onclick="selectStage(4)" id="stageBtn-4" class="stage-btn p-3 rounded-2xl border-2 border-slate-200 bg-white hover:bg-slate-50 text-left transition flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-rose-100 text-rose-700 font-extrabold flex items-center justify-center shrink-0">4</div>
+                    <div>
+                        <span class="block text-xs font-extrabold text-rose-600 uppercase">Game 3</span>
+                        <span class="font-bold text-sm text-slate-900">Word Builder</span>
+                    </div>
+                </button>
+            </div>
+        </div>
+
+        <!-- Step 3: Dynamic Stage Arena -->
+        <div id="stageArena" class="animate-pop"></div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="max-w-6xl mx-auto px-4 mt-12 pt-6 border-t border-white/20 text-center text-white/80 text-xs sm:text-sm">
+        <p class="font-bold text-white">Grade 7 English Vocabulary Revision &amp; Interactive Games</p>
+        <p class="mt-1">Prepared by <span class="font-extrabold text-amber-300">T. Badria Alfalahi</span></p>
+    </footer>
+
+    <script>
+        // ==========================================
+        // 1. SYNTHESIZED SOUND ENGINE (Tone.js + Speech)
+        // ==========================================
+        let soundEnabled = true;
+        let synth = null;
+
+        function initAudio() {
+            if (!synth && typeof Tone !== 'undefined') {
+                synth = new Tone.PolySynth(Tone.Synth).toDestination();
+                synth.volume.value = -7;
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('soundIcon').className = soundEnabled
+                ? 'fa-solid fa-volume-high'
+                : 'fa-solid fa-volume-xmark text-rose-400';
+            showToast(
+                soundEnabled ? 'Sound Effects Enabled' : 'Sound Effects Muted',
+                soundEnabled ? 'Audio cues and pronunciation are active!' : 'Audio is muted.',
+                'info'
+            );
+        }
+
+        function playSound(type) {
+            if (!soundEnabled) return;
+            try {
+                if (Tone.context.state !== 'running') Tone.start();
+                initAudio();
+                const now = Tone.now();
+                if (type === 'correct') {
+                    synth.triggerAttackRelease(["C5", "E5", "G5"], "16n", now);
+                    synth.triggerAttackRelease(["C6"], "8n", now + 0.11);
+                } else if (type === 'wrong') {
+                    synth.triggerAttackRelease(["F3", "E3"], "8n", now);
+                } else if (type === 'flip') {
+                    synth.triggerAttackRelease(["A5"], "32n", now);
+                } else if (type === 'levelup') {
+                    synth.triggerAttackRelease(["C5", "E5", "G5", "C6"], "8n", now);
+                    synth.triggerAttackRelease(["D5", "F#5", "A5", "D6"], "8n", now + 0.18);
+                    synth.triggerAttackRelease(["E5", "G#5", "B5", "E6"], "4n", now + 0.36);
+                } else if (type === 'tick') {
+                    synth.triggerAttackRelease(["G5"], "32n", now);
+                }
+            } catch (e) {}
+        }
+
+        function speakWord(text) {
+            if (!soundEnabled || !('speechSynthesis' in window)) return;
+            try {
+                window.speechSynthesis.cancel();
+                const utter = new SpeechSynthesisUtterance(text);
+                utter.lang = 'en-GB';
+                utter.rate = 0.92;
+                window.speechSynthesis.speak(utter);
+            } catch (e) {}
+        }
+
+        // ==========================================
+        // 2. ILLUSTRATED SVG ARTWORK GENERATOR
+        // ==========================================
+        function buildIllustrationSVG(emoji, bg1, bg2, badgeText) {
+            const safeBadge = (badgeText || '').replace(/&/g, '&amp;').replace(/</g, '&lt;');
+            const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 150">
+                <defs>
+                    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stop-color="${bg1}"/>
+                        <stop offset="100%" stop-color="${bg2}"/>
+                    </linearGradient>
+                </defs>
+                <rect width="240" height="150" rx="18" fill="url(#g)"/>
+                <circle cx="32" cy="28" r="24" fill="rgba(255,255,255,0.16)"/>
+                <circle cx="210" cy="126" r="34" fill="rgba(255,255,255,0.14)"/>
+                <circle cx="120" cy="70" r="44" fill="rgba(255,255,255,0.88)"/>
+                <text x="120" y="86" font-size="48" text-anchor="middle">${emoji}</text>
+                <rect x="45" y="122" width="150" height="20" rx="10" fill="rgba(15,23,42,0.72)"/>
+                <text x="120" y="135" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#ffffff" text-anchor="middle">${safeBadge}</text>
+            </svg>`;
+            return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+        }
+
+        // ==========================================
+        // 3. COMPLETE VOCABULARY DATABASE (FROM ALL PICTURES)
+        // ==========================================
+        const VOCAB_UNITS = {
+            u1: {
+                title: "Unit 1: Entertainment & Adventure",
+                themeClass: "theme-u1",
+                accent: "purple",
+                bg1: "#7c3aed",
+                bg2: "#db2777",
+                words: [
+                    // Lesson 1: Jobs in Entertainment (p. 15)
+                    { word: "comedian", cat: "Entertainment Job", emoji: "🎤", clue: "Tells jokes on stage and makes the audience laugh.", tip: "Think of 'comedy' -> a person who performs comedy is a comedian." },
+                    { word: "animator", cat: "Entertainment Job", emoji: "✏️", clue: "Draws and makes cartoon characters move.", tip: "Comes from the verb 'animate' (bring drawings to life)." },
+                    { word: "writer", cat: "Entertainment Job", emoji: "💻", clue: "Writes stories, scripts, and plays for TV or books.", tip: "Verb 'write' + 'r' = writer." },
+                    { word: "camera operator", cat: "Entertainment Job", emoji: "🎥", clue: "Uses a video camera to film TV shows and movies.", tip: "Two words: camera + operator (the person operating the camera)." },
+                    { word: "presenter", cat: "Entertainment Job", emoji: "🎙️", clue: "Introduces and talks on a TV or radio programme.", tip: "Presents the show to viewers." },
+                    { word: "clown", cat: "Entertainment Job", emoji: "🤡", clue: "Performs funny tricks in a circus with a red nose and big shoes.", tip: "A classic circus entertainer." },
+                    { word: "sound editor", cat: "Entertainment Job", emoji: "🎧", clue: "Works on music, voices, and sound effects for a film.", tip: "Edits the audio/sound tracks." },
+                    { word: "performer", cat: "Entertainment Job", emoji: "🤹", clue: "Entertains an audience by juggling, acting, singing, or riding a unicycle.", tip: "Verb 'perform' + '-er'." },
+                    { word: "puppeteer", cat: "Entertainment Job", emoji: "🧸", clue: "Moves puppets with hands or strings during a show.", tip: "Ends in '-eer' (puppet + eer)." },
+                    { word: "stunt performer", cat: "Entertainment Job", emoji: "🏍️", clue: "Does exciting and dangerous tricks like jumping motorbikes.", tip: "A 'stunt' is a daring action trick." },
+                    { word: "costume designer", cat: "Entertainment Job", emoji: "👗", clue: "Designs and creates special clothes for actors.", tip: "Designs outfits ('costumes') for the stage." },
+                    { word: "make-up artist", cat: "Entertainment Job", emoji: "💄", clue: "Paints actors' faces and styles their look before filming.", tip: "Hyphenated: make-up artist." },
+                    // Lesson 5: Places of Entertainment (p. 22)
+                    { word: "bowling alley", cat: "Entertainment Place", emoji: "🎳", clue: "Indoor place with long lanes where you roll a heavy ball at pins.", tip: "You bowl down an 'alley' (lane)." },
+                    { word: "aquarium", cat: "Entertainment Place", emoji: "🦈", clue: "Building with huge glass tanks full of sharks, turtles, and fish.", tip: "'Aqua' means water!" },
+                    { word: "soft play centre", cat: "Entertainment Place", emoji: "🛝", clue: "Safe indoor play area with padded floors, slides, and ball pits.", tip: "Built with soft materials for young children." },
+                    { word: "science museum", cat: "Entertainment Place", emoji: "🦕", clue: "Place where you explore skeletons, robots, and science exhibits.", tip: "A museum dedicated to science and discovery." },
+                    { word: "3D cinema", cat: "Entertainment Place", emoji: "🥽", clue: "Movie theatre where you wear special glasses to see 3D images.", tip: "Starts with '3D' + cinema." },
+                    { word: "art gallery", cat: "Entertainment Place", emoji: "🖼️", clue: "Quiet building where people visit to look at paintings and sculptures.", tip: "A gallery displays artwork." },
+                    { word: "ice rink", cat: "Entertainment Place", emoji: "⛸️", clue: "Frozen floor where people wear skates and glide on ice.", tip: "You skate on an ice rink." },
+                    { word: "safari park", cat: "Entertainment Place", emoji: "🦓", clue: "Large wildlife park where you drive through to see zebras and lions.", tip: "Drive through nature to watch wild animals." },
+                    { word: "theme park", cat: "Entertainment Place", emoji: "🎢", clue: "Outdoor amusement park with fast rollercoasters and fun rides.", tip: "Home to rollercoasters and exciting rides." },
+                    { word: "circus", cat: "Entertainment Place", emoji: "🎪", clue: "Big tent show with acrobats, clowns, and amazing acts.", tip: "Starts with 'c' and ends with 'us'." },
+                    { word: "planetarium", cat: "Entertainment Place", emoji: "🌌", clue: "Dome theatre where you watch shows about stars and planets.", tip: "Look inside the word: 'planet' + arium!" },
+                    { word: "adventure playground", cat: "Entertainment Place", emoji: "🧗", clue: "Outdoor play area with ropes, bridges, and high climbing frames.", tip: "A playground built for outdoor adventure." },
+                    // Words in Context (p. 24)
+                    { word: "zip wire", cat: "Words in Context", emoji: "🪢", clue: "A high steel cable that you slide down quickly while wearing a harness.", tip: "You 'zip' along a high wire." },
+                    { word: "trampoline", cat: "Words in Context", emoji: "🤸", clue: "A stretchy mat on springs that bounces you high into the air.", tip: "Used for jumping and bouncing." },
+                    { word: "climbing wall", cat: "Words in Context", emoji: "🧱", clue: "A tall indoor wall with colourful grips for hands and feet.", tip: "Practice rock climbing indoors on a climbing wall." },
+                    { word: "harness", cat: "Words in Context", emoji: "🦺", clue: "Strong safety straps worn around your body when climbing or zip-wiring.", tip: "Keeps you safely attached to ropes." },
+                    { word: "maze", cat: "Words in Context", emoji: "🌀", clue: "A puzzle of winding paths and walls where you try to find the exit.", tip: "Easy to get lost inside a maze!" },
+                    { word: "tunnel", cat: "Words in Context", emoji: "🚇", clue: "An underground or enclosed passage that you crawl or walk through.", tip: "A dark passage going through or under something." }
+                ]
+            },
+            u2: {
+                title: "Unit 2: Awesome Animals",
+                themeClass: "theme-u2",
+                accent: "emerald",
+                bg1: "#059669",
+                bg2: "#d97706",
+                words: [
+                    // Lesson 1: Animal Body Parts (p. 41)
+                    { word: "claws", cat: "Animal Body Part", emoji: "🦅", clue: "Sharp curved nails on an eagle's or cat's feet used to catch prey.", tip: "Birds of prey grab fish and mice with sharp claws." },
+                    { word: "whiskers", cat: "Animal Body Part", emoji: "🐱", clue: "Long stiff hairs growing near a cat's or seal's mouth to feel things.", tip: "Help cats sense objects in the dark." },
+                    { word: "beak", cat: "Animal Body Part", emoji: "🦆", clue: "The hard pointed mouth of a bird like a duck, parrot, or eagle.", tip: "Birds don't have teeth; they use a beak." },
+                    { word: "scales", cat: "Animal Body Part", emoji: "🐟", clue: "Small flat overlapping plates covering the skin of fish and snakes.", tip: "Protect the bodies of fish and reptiles." },
+                    { word: "spines", cat: "Animal Body Part", emoji: "🦔", clue: "Sharp needle-like quills covering a hedgehog's back for protection.", tip: "A hedgehog curls up so its sharp spines protect it." },
+                    { word: "antennae", cat: "Animal Body Part", emoji: "🦗", clue: "Two long feelers on the head of an insect like a grasshopper or bee.", tip: "Plural of antenna; insects use them to feel and smell." },
+                    { word: "paws", cat: "Animal Body Part", emoji: "🐾", clue: "Soft padded feet with claws on dogs, cats, bears, and rabbits.", tip: "Furry animals walk on paws." },
+                    { word: "flippers", cat: "Animal Body Part", emoji: "🦭", clue: "Flat broad limbs that turtles, penguins, and seals use for swimming.", tip: "Help sea animals glide through water." },
+                    { word: "hump", cat: "Animal Body Part", emoji: "🐪", clue: "The large rounded bump on a camel's back that stores fat.", tip: "Arabian camels have one big hump." },
+                    { word: "tongue", cat: "Animal Body Part", emoji: "🦎", clue: "The long sticky muscle inside a chameleon's mouth used to catch insects.", tip: "Chameleons shoot out their long tongue very fast." },
+                    { word: "horns", cat: "Animal Body Part", emoji: "🦌", clue: "Two long, hard, pointed growths on the head of an Arabian oryx.", tip: "Oryx and goats have two horns on their heads." },
+                    { word: "fin", cat: "Animal Body Part", emoji: "🦈", clue: "The triangular wing-like part sticking out of a shark's or fish's back.", tip: "Helps fish steer and balance in water." },
+                    // Lesson 5: Animal Actions (p. 48)
+                    { word: "curl up", cat: "Animal Action", emoji: "🦔", clue: "To roll the body into a tight round ball when scared.", tip: "Phrasal verb: curl + up." },
+                    { word: "bite", cat: "Animal Action", emoji: "🦷", clue: "To use teeth to snap at or grip something.", tip: "Past tense is 'bit'." },
+                    { word: "sting", cat: "Animal Action", emoji: "🐝", clue: "What a bee, wasp, or scorpion does with its sharp tail.", tip: "Bees and jellyfish can sting." },
+                    { word: "dig", cat: "Animal Action", emoji: "🕳️", clue: "To make a hole or tunnel in the ground using paws or flippers.", tip: "Rabbits dig holes; turtles dig nests in sand." },
+                    { word: "die", cat: "Animal Action", emoji: "💀", clue: "To stop living when there is no water or food.", tip: "Without water, plants and fish will die." },
+                    { word: "roar", cat: "Animal Action", emoji: "🦁", clue: "To make a very loud deep sound like an angry or hungry lion.", tip: "Lions and tigers roar." },
+                    { word: "hide", cat: "Animal Action", emoji: "🙈", clue: "To go somewhere secret so nobody can see or find you.", tip: "Cats often hide under the bed." },
+                    { word: "lay eggs", cat: "Animal Action", emoji: "🥚", clue: "What birds, turtles, and insects do to produce their babies.", tip: "Green turtles lay eggs in the sand at Ras Al Jinz." },
+                    { word: "dive", cat: "Animal Action", emoji: "🌊", clue: "To plunge head-first deep down under the sea.", tip: "Penguins and sharks dive into deep water." },
+                    { word: "fight", cat: "Animal Action", emoji: "⚔️", clue: "To push or battle each other using horns or claws.", tip: "Male deer sometimes fight with their horns." },
+                    { word: "run away", cat: "Animal Action", emoji: "🏃", clue: "To sprint away fast to escape from danger.", tip: "Gazelles run away when they spot a lion." },
+                    { word: "fly away", cat: "Animal Action", emoji: "🕊️", clue: "To lift off into the sky and leave quickly.", tip: "Birds fly away if you make a loud noise." },
+                    // Words in Context
+                    { word: "vertebrate", cat: "Animal Science", emoji: "🦴", clue: "An animal that has a backbone (spine), like mammals, birds, and fish.", tip: "Has vertebrae (backbones)." },
+                    { word: "invertebrate", cat: "Animal Science", emoji: "🪱", clue: "An animal with NO backbone, such as an insect, crab, or jellyfish.", tip: "'In-' means 'not' -> no backbone." },
+                    { word: "insect", cat: "Animal Science", emoji: "🐞", clue: "A small creature with six legs, antennae, and usually wings.", tip: "Bees, ants, and grasshoppers are insects." },
+                    { word: "reptile", cat: "Animal Science", emoji: "🐢", clue: "A cold-blooded animal with scales that lays eggs, like a turtle or lizard.", tip: "Turtles, snakes, and chameleons are reptiles." },
+                    { word: "strange", cat: "Words in Context", emoji: "✨", clue: "Unusual, surprising, or different from what you normally see.", tip: "Synonym for unusual or unfamiliar." }
+                ]
+            },
+            u3: {
+                title: "Unit 3: Travel & Journeys",
+                themeClass: "theme-u3",
+                accent: "sky",
+                bg1: "#0284c7",
+                bg2: "#f59e0b",
+                words: [
+                    // Lesson 1: Holiday Equipment (p. 67)
+                    { word: "suitcase", cat: "Holiday Equipment", emoji: "🧳", clue: "A large bag with wheels and a handle for packing holiday clothes.", tip: "You pack your clothes inside a suitcase." },
+                    { word: "passport", cat: "Holiday Equipment", emoji: "🛂", clue: "An official booklet with your photo needed to travel to other countries.", tip: "Show your passport at the airport!" },
+                    { word: "guidebook", cat: "Holiday Equipment", emoji: "📖", clue: "A book full of maps and useful facts for tourists visiting a place.", tip: "Guides you around a new city or country." },
+                    { word: "flip-flops", cat: "Holiday Equipment", emoji: "🩴", clue: "Light open sandals that you wear on the beach or by the pool.", tip: "Hyphenated word: flip-flops." },
+                    { word: "raincoat", cat: "Holiday Equipment", emoji: "🧥", clue: "A waterproof jacket with a hood that keeps you dry in wet weather.", tip: "Rain + coat = raincoat." },
+                    { word: "toothbrush", cat: "Holiday Equipment", emoji: "🪥", clue: "A small brush used with toothpaste to clean your teeth.", tip: "Tooth + brush = toothbrush." },
+                    { word: "washbag", cat: "Holiday Equipment", emoji: "👜", clue: "A small waterproof pouch for carrying soap, shampoo, and a toothbrush.", tip: "Keeps your washing items tidy in your suitcase." },
+                    { word: "charger", cat: "Holiday Equipment", emoji: "🔌", clue: "A cable and plug used to put power back into your phone battery.", tip: "Charges your phone or tablet." },
+                    { word: "soap", cat: "Holiday Equipment", emoji: "🧼", clue: "Used with water to wash dirt off your hands and face.", tip: "Wash your hands with soap and water." },
+                    { word: "pillow", cat: "Holiday Equipment", emoji: "🛏️", clue: "A soft cushion that you rest your head on when sleeping.", tip: "Great for sleeping comfortably on a plane or bus." },
+                    { word: "umbrella", cat: "Holiday Equipment", emoji: "☂️", clue: "A round folding cover on a handle that protects you from rain.", tip: "Open an umbrella when it rains." },
+                    { word: "medicine", cat: "Holiday Equipment", emoji: "💊", clue: "Liquid or tablets that you take to feel better when you are ill.", tip: "Keep in a first-aid kit when travelling." },
+                    // Lesson 5: Transport Verbs
+                    { word: "get on", cat: "Transport Verb", emoji: "⛴️", clue: "To step onto a bus, train, plane, or ferry to start your trip.", tip: "Opposite of 'get off'." },
+                    { word: "get off", cat: "Transport Verb", emoji: "🚶", clue: "To step down and leave a bus, train, or ferry at your stop.", tip: "Opposite of 'get on'." },
+                    { word: "catch a bus", cat: "Transport Verb", emoji: "🚌", clue: "To hurry and get onto a bus before it leaves the station.", tip: "Don't miss it—catch a bus!" },
+                    { word: "go on a journey", cat: "Transport Verb", emoji: "🚗", clue: "To travel from one place to another, especially a long distance.", tip: "Pack the car and go on a journey." },
+                    { word: "take off", cat: "Transport Verb", emoji: "🛫", clue: "When an aeroplane leaves the ground and rises into the sky.", tip: "Opposite of 'land'." },
+                    { word: "arrive", cat: "Transport Verb", emoji: "🛬", clue: "To reach the place you are travelling to.", tip: "Opposite of 'leave'." },
+                    { word: "land", cat: "Transport Verb", emoji: "✈️", clue: "When an aeroplane comes down from the sky onto the runway.", tip: "Opposite of 'take off'." },
+                    { word: "explore", cat: "Transport Verb", emoji: "🏰", clue: "To walk around a new town, fort, or souq to discover interesting things.", tip: "Tourists love to explore old forts." },
+                    { word: "take a seat", cat: "Transport Verb", emoji: "💺", clue: "To sit down in your chair on a plane, train, or theatre.", tip: "Flight attendants ask passengers to take a seat." },
+                    { word: "pack your suitcase", cat: "Transport Verb", emoji: "🎒", clue: "To fold your clothes and put everything inside your bag before a trip.", tip: "Do this the night before you travel." },
+                    { word: "travel by train", cat: "Transport Verb", emoji: "🚆", clue: "To make a journey riding on a railway train.", tip: "Use 'by' + transport (travel by train)." },
+                    { word: "leave", cat: "Transport Verb", emoji: "🚙", clue: "To go away from home or a station to start a trip.", tip: "Opposite of 'arrive'." },
+                    // Target Language (Reading & Story)
+                    { word: "railway", cat: "Target Language", emoji: "🛤️", clue: "The metal tracks on which trains travel between cities.", tip: "Rail + way = railway." },
+                    { word: "high-speed", cat: "Target Language", emoji: "🚄", clue: "Moving or travelling extremely fast, like a modern bullet train.", tip: "Hyphenated adjective: high-speed." },
+                    { word: "cross", cat: "Target Language", emoji: "↔️", clue: "To travel from one side of a country, river, or road to the other.", tip: "Trains can cross huge countries in hours." },
+                    { word: "run", cat: "Target Language", emoji: "🏃", clue: "To move fast on foot, or for a train/bus service to operate.", tip: "Trains run every hour." },
+                    { word: "pyjamas", cat: "Target Language", emoji: "🌙", clue: "Soft, comfortable clothes that you wear in bed at night.", tip: "Pack your pyjamas for overnight trips!" },
+                    { word: "express", cat: "Target Language", emoji: "⚡", clue: "A fast train or bus service that makes very few stops.", tip: "An express train gets you there faster." },
+                    { word: "busy", cat: "Target Language", emoji: "🏙️", clue: "Full of people, traffic, and activity.", tip: "Airports and stations are often very busy." },
+                    { word: "lucky", cat: "Target Language", emoji: "🍀", clue: "Having good luck or good fortune.", tip: "Noun 'luck' + 'y' = lucky." },
+                    { word: "lovely", cat: "Target Language", emoji: "🌸", clue: "Very pleasant, enjoyable, or attractive.", tip: "We had a lovely holiday!" },
+                    { word: "brand-new", cat: "Target Language", emoji: "🆕", clue: "Completely new and never used before.", tip: "Hyphenated: brand-new." },
+                    { word: "wonderful", cat: "Target Language", emoji: "🌟", clue: "Extremely good, exciting, or amazing.", tip: "Full of wonder -> wonderful." }
+                ]
+            }
+        };
+
+        // ==========================================
+        // 4. APPLICATION STATE & PROGRESS TRACKING
+        // ==========================================
+        let currentUnit = 'u1';
+        let currentStage = 1;
+        let totalStars = 0;
+        let currentStreak = 0;
+
+        const stageStatus = {
+            u1: { 1: false, 2: false, 3: false, 4: false },
+            u2: { 1: false, 2: false, 3: false, 4: false },
+            u3: { 1: false, 2: false, 3: false, 4: false }
+        };
+
+        // Stage-specific round states
+        let studyFilter = 'ALL';
+        let quizState = { questions: [], index: 0, score: 0, answered: false };
+        let memoryState = { cards: [], flipped: [], matchedCount: 0, moves: 0, lock: false };
+        let builderState = { questions: [], index: 0, builtLetters: [], poolLetters: [], solved: false };
+
+        function shuffle(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function addReward(points, title, message) {
+            totalStars += points;
+            currentStreak += 1;
+            document.getElementById('scoreDisplay').textContent = totalStars;
+            document.getElementById('streakDisplay').textContent = currentStreak;
+            playSound('correct');
+            if (typeof confetti === 'function') {
+                confetti({ particleCount: 30, spread: 55, origin: { y: 0.78 } });
+            }
+            showToast(title, `${message} (+${points} ⭐)`, 'correct');
+            updateGlobalProgress();
+        }
+
+        function resetStreak(title, hintMsg) {
+            currentStreak = 0;
+            document.getElementById('streakDisplay').textContent = '0';
+            playSound('wrong');
+            showToast(title, hintMsg, 'wrong');
+        }
+
+        function markStageComplete(unitKey, stageNum) {
+            if (!stageStatus[unitKey][stageNum]) {
+                stageStatus[unitKey][stageNum] = true;
+                playSound('levelup');
+                if (typeof confetti === 'function') {
+                    confetti({ particleCount: 70, spread: 80, origin: { y: 0.6 } });
+                }
+            }
+            updateGlobalProgress();
+        }
+
+        function updateGlobalProgress() {
+            let cleared = 0;
+            ['u1', 'u2', 'u3'].forEach(u => {
+                const count = Object.values(stageStatus[u]).filter(Boolean).length;
+                cleared += count;
+                const el = document.getElementById(`prog-${u}`);
+                if (el) el.textContent = `${count} / 4 Stages Cleared`;
+            });
+            const pct = Math.round((cleared / 12) * 100);
+            document.getElementById('globalProgress').style.width = `${pct}%`;
+            reportScoreToSCORM(pct, cleared === 12);
+        }
+
+        let toastTimer = null;
+        function showToast(title, message, type) {
+            const toast = document.getElementById('feedbackToast');
+            const card = document.getElementById('toastCard');
+            const icon = document.getElementById('toastIcon');
+            document.getElementById('toastTitle').textContent = title;
+            document.getElementById('toastMessage').textContent = message;
+
+            if (type === 'correct') {
+                card.className = 'rounded-2xl p-4 shadow-2xl border-2 border-emerald-400 flex items-start gap-3 bg-white';
+                icon.className = 'w-10 h-10 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-lg shrink-0';
+                icon.innerHTML = '<i class="fa-solid fa-circle-check"></i>';
+            } else if (type === 'wrong') {
+                card.className = 'rounded-2xl p-4 shadow-2xl border-2 border-amber-400 flex items-start gap-3 bg-white';
+                icon.className = 'w-10 h-10 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center text-lg shrink-0';
+                icon.innerHTML = '<i class="fa-solid fa-lightbulb"></i>';
+            } else {
+                card.className = 'rounded-2xl p-4 shadow-2xl border-2 border-indigo-400 flex items-start gap-3 bg-white';
+                icon.className = 'w-10 h-10 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center text-lg shrink-0';
+                icon.innerHTML = '<i class="fa-solid fa-sparkles"></i>';
+            }
+
+            toast.classList.remove('translate-y-28', 'opacity-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('translate-y-28', 'opacity-0');
+            }, 3400);
+        }
+
+        // ==========================================
+        // 5. UNIT & STAGE NAVIGATION
+        // ==========================================
+        function selectUnit(unitKey) {
+            currentUnit = unitKey;
+            studyFilter = 'ALL';
+            const unitData = VOCAB_UNITS[unitKey];
+
+            document.body.className = `${unitData.themeClass} text-slate-800 pb-16`;
+            document.getElementById('activeUnitTag').textContent = unitData.title;
+
+            // Update unit cards styling
+            ['u1', 'u2', 'u3'].forEach(u => {
+                const btn = document.getElementById(`unitBtn-${u}`);
+                if (u === unitKey) {
+                    btn.className = 'unit-card text-left p-4 sm:p-5 rounded-3xl transition-all border-2 bg-white border-amber-400 shadow-xl transform -translate-y-1';
+                } else {
+                    btn.className = 'unit-card text-left p-4 sm:p-5 rounded-3xl transition-all border-2 bg-white/85 hover:bg-white border-transparent shadow-md';
+                }
+            });
+
+            playSound('tick');
+            selectStage(currentStage);
+        }
+
+        function selectStage(stageNum) {
+            currentStage = stageNum;
+            const stageNames = {
+                1: "Stage 1: Illustrated Study Flashcards (Listen & Learn)",
+                2: "Stage 2: Picture Match Quiz (8 Questions)",
+                3: "Stage 3: Illustrated Memory Pairs Game (6 Pairs)",
+                4: "Stage 4: Spelling & Word Builder Challenge (6 Words)"
+            };
+            document.getElementById('activeStageTitle').textContent = stageNames[stageNum];
+
+            [1, 2, 3, 4].forEach(s => {
+                const btn = document.getElementById(`stageBtn-${s}`);
+                if (s === stageNum) {
+                    btn.className = 'stage-btn p-3 rounded-2xl border-2 border-amber-400 bg-amber-50 text-left transition flex items-center gap-3 shadow';
+                } else {
+                    btn.className = 'stage-btn p-3 rounded-2xl border-2 border-slate-200 bg-white hover:bg-slate-50 text-left transition flex items-center gap-3';
+                }
+            });
+
+            if (stageNum === 1) renderStudyStage();
+            if (stageNum === 2) initQuizStage();
+            if (stageNum === 3) initMemoryStage();
+            if (stageNum === 4) initBuilderStage();
+        }
+
+        function shuffleCurrentStage() {
+            playSound('tick');
+            selectStage(currentStage);
+            showToast('Fresh Round!', 'New random vocabulary items loaded!', 'info');
+        }
+
+        // ==========================================
+        // STAGE 1: ILLUSTRATED STUDY FLASHCARDS
+        // ==========================================
+        function renderStudyStage() {
+            const unitData = VOCAB_UNITS[currentUnit];
+            const arena = document.getElementById('stageArena');
+            const categories = ['ALL', ...new Set(unitData.words.map(w => w.cat))];
+            const filtered = studyFilter === 'ALL'
+                ? unitData.words
+                : unitData.words.filter(w => w.cat === studyFilter);
+
+            arena.innerHTML = `
+                <div class="glass-panel rounded-3xl p-5 sm:p-6">
+                    <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+                        <div class="flex flex-wrap gap-2" id="catFilterBar"></div>
+                        <button onclick="markStageComplete('${currentUnit}', 1); showToast('Study Stage Cleared!', 'Great revision! Try Stage 2 Picture Quiz next.', 'correct');"
+                            class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shadow transition">
+                            <i class="fa-solid fa-check-double mr-1"></i> Mark Revision Done
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4" id="cardsGrid"></div>
+                </div>
+            `;
+
+            const filterBar = document.getElementById('catFilterBar');
+            categories.forEach(cat => {
+                const b = document.createElement('button');
+                b.className = 'px-3 py-1.5 rounded-xl text-xs font-extrabold transition ' +
+                    (studyFilter === cat ? 'bg-slate-900 text-white shadow' : 'bg-slate-100 hover:bg-slate-200 text-slate-700');
+                b.textContent = cat === 'ALL' ? `All Words (${unitData.words.length})` : cat;
+                b.onclick = () => { studyFilter = cat; renderStudyStage(); };
+                filterBar.appendChild(b);
+            });
+
+            const grid = document.getElementById('cardsGrid');
+            filtered.forEach(item => {
+                const imgSrc = buildIllustrationSVG(item.emoji, unitData.bg1, unitData.bg2, item.cat);
+                const card = document.createElement('div');
+                card.className = 'rounded-2xl border-2 border-slate-200/90 bg-white overflow-hidden shadow-sm hover:shadow-lg transition flex flex-col';
+                card.innerHTML = `
+                    <img src="${imgSrc}" alt="${item.word}" class="w-full h-36 object-cover">
+                    <div class="p-4 flex-1 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between gap-2">
+                                <h4 class="text-lg font-extrabold text-slate-900">${item.word}</h4>
+                                <button onclick="speakWord('${item.word.replace(/'/g, "\\'")}')" class="w-9 h-9 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-800 flex items-center justify-center transition" title="Listen to pronunciation">
+                                    <i class="fa-solid fa-volume-high"></i>
+                                </button>
+                            </div>
+                            <p class="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">${item.clue}</p>
+                        </div>
+                        <div class="mt-3 pt-2.5 border-t border-slate-100 text-xs text-indigo-700 font-semibold">
+                            <i class="fa-solid fa-lightbulb text-amber-500 mr-1"></i> ${item.tip}
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // ==========================================
+        // STAGE 2: PICTURE MATCH MULTIPLE CHOICE QUIZ
+        // ==========================================
+        function initQuizStage() {
+            const unitData = VOCAB_UNITS[currentUnit];
+            const selected = shuffle(unitData.words).slice(0, 8);
+            quizState = {
+                questions: selected.map(target => {
+                    const distractors = shuffle(unitData.words.filter(w => w.word !== target.word)).slice(0, 3);
+                    return {
+                        target,
+                        options: shuffle([target, ...distractors])
+                    };
+                }),
+                index: 0,
+                score: 0,
+                answered: false
+            };
+            renderQuizQuestion();
+        }
+
+        function renderQuizQuestion() {
+            const unitData = VOCAB_UNITS[currentUnit];
+            const arena = document.getElementById('stageArena');
+
+            if (quizState.index >= quizState.questions.length) {
+                markStageComplete(currentUnit, 2);
+                arena.innerHTML = `
+                    <div class="glass-panel rounded-3xl p-8 text-center animate-pop">
+                        <div class="w-20 h-20 rounded-full bg-amber-100 text-amber-500 flex items-center justify-center text-4xl mx-auto mb-4">
+                            <i class="fa-solid fa-trophy"></i>
+                        </div>
+                        <h3 class="text-2xl sm:text-3xl font-bold text-slate-900">Picture Quiz Complete!</h3>
+                        <p class="text-slate-600 mt-2 text-base">You scored <span class="font-extrabold text-emerald-600">${quizState.score} / ${quizState.questions.length}</span> on the first try!</p>
+                        <div class="flex flex-wrap justify-center gap-3 mt-6">
+                            <button onclick="initQuizStage()" class="px-5 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm">Play Another Round</button>
+                            <button onclick="selectStage(3)" class="px-6 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-lg">Next: Memory Pairs <i class="fa-solid fa-arrow-right ml-1"></i></button>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            const q = quizState.questions[quizState.index];
+            const imgSrc = buildIllustrationSVG(q.target.emoji, unitData.bg1, unitData.bg2, q.target.cat);
+
+            arena.innerHTML = `
+                <div class="glass-panel rounded-3xl p-5 sm:p-7 max-w-3xl mx-auto">
+                    <div class="flex items-center justify-between text-xs font-extrabold uppercase text-slate-500 mb-4">
+                        <span>Question ${quizState.index + 1} of ${quizState.questions.length}</span>
+                        <span class="text-emerald-600">Score: ${quizState.score}</span>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+                        <div class="rounded-2xl overflow-hidden shadow-md border-2 border-slate-100">
+                            <img src="${imgSrc}" alt="Vocabulary Clue" class="w-full h-48 object-cover">
+                        </div>
+                        <div>
+                            <span class="inline-block px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-bold mb-2">Identify this vocabulary word:</span>
+                            <p class="text-base sm:text-lg font-bold text-slate-900 leading-snug mb-4">${q.target.clue}</p>
+                            <div id="quizOptions" class="space-y-2.5"></div>
+                        </div>
+                    </div>
+                    <div id="quizFeedbackBox" class="hidden mt-5 p-4 rounded-2xl border-2"></div>
+                </div>
+            `;
+
+            const optsHost = document.getElementById('quizOptions');
+            q.options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = 'w-full text-left px-4 py-3 rounded-2xl border-2 border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/50 font-bold text-slate-800 transition flex items-center justify-between';
+                btn.innerHTML = `<span>${opt.word}</span><i class="fa-solid fa-chevron-right text-slate-300"></i>`;
+                btn.onclick = () => handleQuizAnswer(btn, opt, q.target);
+                optsHost.appendChild(btn);
+            });
+        }
+
+        function handleQuizAnswer(btn, chosen, target) {
+            const fb = document.getElementById('quizFeedbackBox');
+            if (chosen.word === target.word) {
+                if (!quizState.answered) quizState.score += 1;
+                quizState.answered = true;
+                speakWord(target.word);
+                addReward(10, 'Spot On!', `Yes! "${target.word}" matches this illustration.`);
+
+                document.querySelectorAll('#quizOptions button').forEach(b => b.disabled = true);
+                btn.className = 'w-full text-left px-4 py-3 rounded-2xl border-2 border-emerald-500 bg-emerald-50 font-extrabold text-emerald-900 flex items-center justify-between';
+                btn.innerHTML = `<span>${target.word}</span><i class="fa-solid fa-circle-check text-emerald-600 text-lg"></i>`;
+
+                fb.className = 'mt-5 p-4 rounded-2xl border-2 border-emerald-300 bg-emerald-50/70 flex flex-wrap items-center justify-between gap-3 animate-pop';
+                fb.innerHTML = `
+                    <div class="text-sm text-emerald-950">
+                        <span class="font-extrabold">Memory Tip:</span> ${target.tip}
+                    </div>
+                    <button onclick="quizState.index++; quizState.answered=false; renderQuizQuestion();" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow">
+                        Next Question <i class="fa-solid fa-arrow-right ml-1"></i>
+                    </button>
+                `;
+            } else {
+                quizState.answered = true;
+                btn.disabled = true;
+                btn.className = 'w-full text-left px-4 py-3 rounded-2xl border-2 border-rose-300 bg-rose-50 text-rose-700 font-bold flex items-center justify-between animate-shake';
+                btn.innerHTML = `<span>${chosen.word} (Not this one)</span><i class="fa-solid fa-circle-xmark text-rose-500"></i>`;
+                resetStreak('Helpful Hint!', `${target.tip}`);
+            }
+        }
+
+        // ==========================================
+        // STAGE 3: ILLUSTRATED MEMORY PAIRS GAME
+        // ==========================================
+        function initMemoryStage() {
+            const unitData = VOCAB_UNITS[currentUnit];
+            const picked = shuffle(unitData.words).slice(0, 6);
+            const deck = [];
+            picked.forEach((item, idx) => {
+                deck.push({ pairId: idx, type: 'img', item });
+                deck.push({ pairId: idx, type: 'word', item });
+            });
+            memoryState = {
+                cards: shuffle(deck),
+                flipped: [],
+                matchedCount: 0,
+                moves: 0,
+                lock: false
+            };
+            renderMemoryGrid();
+        }
+
+        function renderMemoryGrid() {
+            const unitData = VOCAB_UNITS[currentUnit];
+            const arena = document.getElementById('stageArena');
+            arena.innerHTML = `
+                <div class="glass-panel rounded-3xl p-5 sm:p-6">
+                    <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+                        <p class="text-sm font-bold text-slate-700">Match each <span class="text-indigo-700">Picture Card</span> with its <span class="text-emerald-700">Vocabulary Word</span>!</p>
+                        <div class="flex items-center gap-3 text-xs font-extrabold">
+                            <span class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700">Pairs: <span id="memPairsCount">0</span> / 6</span>
+                            <span class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700">Moves: <span id="memMovesCount">0</span></span>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-3 sm:grid-cols-4 gap-3 sm:gap-4" id="memoryBoard"></div>
+                </div>
+            `;
+
+            const board = document.getElementById('memoryBoard');
+            memoryState.cards.forEach((cardData, idx) => {
+                const imgSrc = buildIllustrationSVG(cardData.item.emoji, unitData.bg1, unitData.bg2, cardData.item.cat);
+                const cell = document.createElement('button');
+                cell.id = `memCard-${idx}`;
+                cell.className = 'h-28 sm:h-36 rounded-2xl border-2 border-slate-200 bg-gradient-to-br from-slate-800 to-slate-900 text-white font-extrabold shadow-md hover:scale-[1.02] transition flex items-center justify-center p-2 overflow-hidden';
+                cell.innerHTML = `<span class="text-2xl sm:text-3xl text-amber-300"><i class="fa-solid fa-star"></i></span>`;
+                cell.onclick = () => flipMemoryCard(idx, imgSrc);
+                board.appendChild(cell);
+            });
+        }
+
+        function flipMemoryCard(idx, imgSrc) {
+            if (memoryState.lock) return;
+            const cardObj = memoryState.cards[idx];
+            const el = document.getElementById(`memCard-${idx}`);
+            if (!el || el.dataset.matched === 'true' || memoryState.flipped.some(f => f.idx === idx)) return;
+
+            playSound('flip');
+            el.className = 'h-28 sm:h-36 rounded-2xl border-2 border-amber-400 bg-white text-slate-900 font-extrabold shadow-lg flex items-center justify-center p-2 overflow-hidden animate-pop';
+            if (cardObj.type === 'img') {
+                el.innerHTML = `<img src="${imgSrc}" alt="${cardObj.item.word}" class="w-full h-full object-cover rounded-xl">`;
+            } else {
+                el.innerHTML = `<span class="text-sm sm:text-base text-center px-1 leading-tight">${cardObj.item.word}</span>`;
+            }
+
+            memoryState.flipped.push({ idx, cardObj, el });
+
+            if (memoryState.flipped.length === 2) {
+                memoryState.moves += 1;
+                document.getElementById('memMovesCount').textContent = memoryState.moves;
+                memoryState.lock = true;
+
+                const [first, second] = memoryState.flipped;
+                if (first.cardObj.pairId === second.cardObj.pairId) {
+                    first.el.dataset.matched = 'true';
+                    second.el.dataset.matched = 'true';
+                    first.el.classList.replace('border-amber-400', 'border-emerald-500');
+                    second.el.classList.replace('border-amber-400', 'border-emerald-500');
+                    memoryState.matchedCount += 1;
+                    document.getElementById('memPairsCount').textContent = memoryState.matchedCount;
+                    speakWord(first.cardObj.item.word);
+                    addReward(15, 'Pair Matched!', `You matched "${first.cardObj.item.word}"!`);
+                    memoryState.flipped = [];
+                    memoryState.lock = false;
+
+                    if (memoryState.matchedCount === 6) {
+                        markStageComplete(currentUnit, 3);
+                        setTimeout(() => {
+                            showToast('Memory Master!', 'All 6 pairs cleared! Ready for Stage 4 Word Builder?', 'correct');
+                        }, 600);
+                    }
+                } else {
+                    setTimeout(() => {
+                        [first.el, second.el].forEach(c => {
+                            c.className = 'h-28 sm:h-36 rounded-2xl border-2 border-slate-200 bg-gradient-to-br from-slate-800 to-slate-900 text-white font-extrabold shadow-md hover:scale-[1.02] transition flex items-center justify-center p-2 overflow-hidden';
+                            c.innerHTML = `<span class="text-2xl sm:text-3xl text-amber-300"><i class="fa-solid fa-star"></i></span>`;
+                        });
+                        memoryState.flipped = [];
+                        memoryState.lock = false;
+                    }, 950);
+                }
+            }
+        }
+
+        // ==========================================
+        // STAGE 4: SPELLING & WORD BUILDER CHALLENGE
+        // ==========================================
+        function initBuilderStage() {
+            const unitData = VOCAB_UNITS[currentUnit];
+            const picked = shuffle(unitData.words).slice(0, 6);
+            builderState = {
+                questions: picked,
+                index: 0,
+                builtLetters: [],
+                poolLetters: [],
+                solved: false
+            };
+            setupBuilderWord();
+        }
+
+        function setupBuilderWord() {
+            if (builderState.index >= builderState.questions.length) {
+                markStageComplete(currentUnit, 4);
+                document.getElementById('stageArena').innerHTML = `
+                    <div class="glass-panel rounded-3xl p-8 text-center animate-pop">
+                        <div class="w-20 h-20 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-4xl mx-auto mb-4">
+                            <i class="fa-solid fa-crown"></i>
+                        </div>
+                        <h3 class="text-2xl sm:text-3xl font-bold text-slate-900">Unit Spelling Champion!</h3>
+                        <p class="text-slate-600 mt-2">You built and spelled all words accurately! Switch units at the top to conquer the next theme.</p>
+                        <div class="mt-6">
+                            <button onclick="initBuilderStage()" class="px-6 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-lg">Play Another Spelling Round</button>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+            const target = builderState.questions[builderState.index];
+            const letters = target.word.split('').map((ch, idx) => ({ ch, idx, used: false }));
+            builderState.builtLetters = [];
+            builderState.poolLetters = shuffle(letters);
+            builderState.solved = false;
+            renderBuilderArena();
+        }
+
+        function renderBuilderArena() {
+            const unitData = VOCAB_UNITS[currentUnit];
+            const target = builderState.questions[builderState.index];
+            const imgSrc = buildIllustrationSVG(target.emoji, unitData.bg1, unitData.bg2, target.cat);
+            const arena = document.getElementById('stageArena');
+
+            arena.innerHTML = `
+                <div class="glass-panel rounded-3xl p-5 sm:p-7 max-w-3xl mx-auto">
+                    <div class="flex items-center justify-between text-xs font-extrabold uppercase text-slate-500 mb-4">
+                        <span>Word ${builderState.index + 1} of ${builderState.questions.length}</span>
+                        <button onclick="speakWord('${target.word.replace(/'/g, "\\'")}')" class="px-3 py-1 rounded-lg bg-amber-100 text-amber-800 hover:bg-amber-200">
+                            <i class="fa-solid fa-volume-high mr-1"></i> Hear Word
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+                        <img src="${imgSrc}" alt="Clue" class="w-full h-44 object-cover rounded-2xl shadow">
+                        <div>
+                            <p class="text-base font-bold text-slate-900 mb-2">${target.clue}</p>
+                            <p class="text-xs text-indigo-700 font-semibold mb-4"><i class="fa-solid fa-lightbulb text-amber-500 mr-1"></i> ${target.tip}</p>
+                            <!-- Answer Slots -->
+                            <div id="builtSlots" class="min-h-[52px] p-2.5 rounded-2xl bg-slate-100 border-2 border-dashed border-slate-300 flex flex-wrap gap-1.5 items-center mb-3"></div>
+                            <!-- Letter Pool -->
+                            <div id="letterPool" class="flex flex-wrap gap-1.5 mb-4"></div>
+                            <div class="flex flex-wrap gap-2">
+                                <button onclick="clearBuilderSlots()" class="px-3.5 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs">Clear</button>
+                                <button onclick="checkBuilderWord()" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shadow">Check Spelling</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            const slotsHost = document.getElementById('builtSlots');
+            if (builderState.builtLetters.length === 0) {
+                slotsHost.innerHTML = `<span class="text-xs text-slate-400 font-semibold px-2">Tap letter tiles below to build "${target.word.length}" characters...</span>`;
+            } else {
+                builderState.builtLetters.forEach((tile, pos) => {
+                    const b = document.createElement('button');
+                    b.className = 'w-9 h-10 rounded-xl bg-indigo-600 text-white font-extrabold text-sm shadow hover:bg-rose-600 transition';
+                    b.textContent = tile.ch === ' ' ? '␣' : tile.ch;
+                    b.onclick = () => {
+                        tile.used = false;
+                        builderState.builtLetters.splice(pos, 1);
+                        playSound('tick');
+                        renderBuilderArena();
+                    };
+                    slotsHost.appendChild(b);
+                });
+            }
+
+            const poolHost = document.getElementById('letterPool');
+            builderState.poolLetters.forEach(tile => {
+                const b = document.createElement('button');
+                b.disabled = tile.used;
+                b.className = tile.used
+                    ? 'w-9 h-10 rounded-xl bg-slate-100 text-slate-300 font-extrabold text-sm border border-slate-200'
+                    : 'w-9 h-10 rounded-xl bg-white hover:bg-amber-100 text-slate-900 font-extrabold text-sm border-2 border-slate-300 shadow-sm transition';
+                b.textContent = tile.ch === ' ' ? '␣' : tile.ch;
+                b.onclick = () => {
+                    tile.used = true;
+                    builderState.builtLetters.push(tile);
+                    playSound('tick');
+                    renderBuilderArena();
+                };
+                poolHost.appendChild(b);
+            });
+        }
+
+        function clearBuilderSlots() {
+            builderState.poolLetters.forEach(t => t.used = false);
+            builderState.builtLetters = [];
+            renderBuilderArena();
+        }
+
+        function checkBuilderWord() {
+            const target = builderState.questions[builderState.index];
+            const attempt = builderState.builtLetters.map(t => t.ch).join('');
+            if (attempt.toLowerCase() === target.word.toLowerCase()) {
+                speakWord(target.word);
+                addReward(20, 'Perfect Spelling!', `You spelled "${target.word}" accurately!`);
+                builderState.index += 1;
+                setTimeout(setupBuilderWord, 850);
+            } else {
+                resetStreak('Check Your Letters!', `You typed "${attempt || '(empty)'}". Remember: ${target.tip}`);
+            }
+        }
+
+        // ==========================================
+        // 6. STUDENT NAME SPINNER WHEEL
+        // ==========================================
+        let wheelNames = ["Sara", "Ahmed", "Mona", "Khalid", "Fatma", "Yousef", "Noora", "Salim"];
+        let wheelAngle = 0;
+        let isSpinning = false;
+        let lastSelectedWinner = null;
+
+        function openSpinnerModal() {
+            document.getElementById('spinnerModal').classList.remove('hidden');
+            updateWheelNames();
+        }
+        function closeSpinnerModal() {
+            document.getElementById('spinnerModal').classList.add('hidden');
+        }
+        function updateWheelNames() {
+            const raw = document.getElementById('studentNamesInput').value;
+            wheelNames = raw.split('\n').map(s => s.trim()).filter(Boolean);
+            document.getElementById('nameCountBadge').textContent = `${wheelNames.length} names`;
+            drawWheel();
+        }
+        function drawWheel() {
+            const canvas = document.getElementById('wheelCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            canvas.width = 300;
+            canvas.height = 300;
+            const cx = 150, cy = 150, r = 144;
+            ctx.clearRect(0, 0, 300, 300);
+
+            if (wheelNames.length === 0) return;
+            const colors = ['#6366f1', '#10b981', '#f59e0b', '#ec4899', '#0ea5e9', '#8b5cf6', '#f43f5e', '#14b8a6'];
+            const arc = (2 * Math.PI) / wheelNames.length;
+
+            wheelNames.forEach((name, i) => {
+                const start = wheelAngle + i * arc;
+                ctx.beginPath();
+                ctx.moveTo(cx, cy);
+                ctx.arc(cx, cy, r, start, start + arc);
+                ctx.fillStyle = colors[i % colors.length];
+                ctx.fill();
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                ctx.save();
+                ctx.translate(cx, cy);
+                ctx.rotate(start + arc / 2);
+                ctx.textAlign = 'right';
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 14px Inter, sans-serif';
+                ctx.fillText(name.slice(0, 14), r - 16, 5);
+                ctx.restore();
+            });
+        }
+        function spinWheel() {
+            if (isSpinning || wheelNames.length === 0) return;
+            isSpinning = true;
+            document.getElementById('winnerBanner').classList.add('hidden');
+            const spinDuration = 2800;
+            const startAngle = wheelAngle;
+            const extraRotation = (Math.PI * 2 * 5) + Math.random() * Math.PI * 2;
+            const startTime = performance.now();
+
+            function step(now) {
+                const elapsed = now - startTime;
+                const progress = Math.min(elapsed / spinDuration, 1);
+                const ease = 1 - Math.pow(1 - progress, 3);
+                wheelAngle = startAngle + extraRotation * ease;
+                drawWheel();
+                if (progress < 1) {
+                    requestAnimationFrame(step);
+                } else {
+                    isSpinning = false;
+                    const arc = (2 * Math.PI) / wheelNames.length;
+                    const normalized = ((1.5 * Math.PI - wheelAngle) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI);
+                    const winIdx = Math.floor(normalized / arc) % wheelNames.length;
+                    lastSelectedWinner = wheelNames[winIdx];
+                    document.getElementById('winnerName').textContent = lastSelectedWinner;
+                    document.getElementById('winnerBanner').classList.remove('hidden');
+                    document.getElementById('removeWinnerBtn').disabled = false;
+                    playSound('correct');
+                }
+            }
+            requestAnimationFrame(step);
+        }
+        function removeSelectedWinner() {
+            if (!lastSelectedWinner) return;
+            const lines = document.getElementById('studentNamesInput').value.split('\n').map(s => s.trim()).filter(Boolean);
+            const idx = lines.indexOf(lastSelectedWinner);
+            if (idx > -1) lines.splice(idx, 1);
+            document.getElementById('studentNamesInput').value = lines.join('\n');
+            lastSelectedWinner = null;
+            document.getElementById('removeWinnerBtn').disabled = true;
+            document.getElementById('winnerBanner').classList.add('hidden');
+            updateWheelNames();
+        }
+
+        // ==========================================
+        // 7. SCORM 1.2 / 2004 & ZIP EXPORTER
+        // ==========================================
+        const SCORM = { api: null, version: null, initialized: false };
+
+        function findSCORMAPI(win) {
+            let tries = 0;
+            while (win && tries < 10) {
+                if (win.API_1484_11) { SCORM.version = "2004"; return win.API_1484_11; }
+                if (win.API) { SCORM.version = "1.2"; return win.API; }
+                if (win.parent && win.parent !== win) win = win.parent;
+                else if (win.opener) win = win.opener;
+                else break;
+                tries++;
+            }
+            return null;
+        }
+
+        function initSCORM() {
+            try {
+                SCORM.api = findSCORMAPI(window);
+                if (SCORM.api) {
+                    const ok = SCORM.version === "2004" ? SCORM.api.Initialize("") : SCORM.api.LMSInitialize("");
+                    if (ok === "true" || ok === true) {
+                        SCORM.initialized = true;
+                        if (SCORM.version === "1.2") {
+                            SCORM.api.LMSSetValue("cmi.core.score.min", "0");
+                            SCORM.api.LMSSetValue("cmi.core.score.max", "100");
+                            SCORM.api.LMSSetValue("cmi.core.lesson_status", "incomplete");
+                            SCORM.api.LMSCommit("");
+                        } else {
+                            SCORM.api.SetValue("cmi.score.min", "0");
+                            SCORM.api.SetValue("cmi.score.max", "100");
+                            SCORM.api.SetValue("cmi.completion_status", "incomplete");
+                            SCORM.api.Commit("");
+                        }
+                    }
+                }
+            } catch (e) {}
+        }
+
+        function reportScoreToSCORM(pct, completed) {
+            if (!SCORM.initialized || !SCORM.api) return;
+            try {
+                const val = Math.max(0, Math.min(100, Math.round(pct)));
+                if (SCORM.version === "1.2") {
+                    SCORM.api.LMSSetValue("cmi.core.score.raw", String(val));
+                    if (completed) SCORM.api.LMSSetValue("cmi.core.lesson_status", "passed");
+                    SCORM.api.LMSCommit("");
+                } else {
+                    SCORM.api.SetValue("cmi.score.raw", String(val));
+                    SCORM.api.SetValue("cmi.score.scaled", String((val / 100).toFixed(2)));
+                    if (completed) {
+                        SCORM.api.SetValue("cmi.completion_status", "completed");
+                        SCORM.api.SetValue("cmi.success_status", "passed");
+                    }
+                    SCORM.api.Commit("");
+                }
+            } catch (e) {}
+        }
+
+        async function exportScormZip() {
+            if (typeof JSZip === 'undefined') return;
+            showToast('Building SCORM Package...', 'Preparing imsmanifest.xml & index.html ZIP...', 'info');
+            const manifestXML = `<?xml version="1.0" standalone="no" ?>
+<manifest identifier="Grade7_Vocab_Hub_Badria_Alfalahi" version="1.0"
+          xmlns="http://www.imsproject.org/xsd/imscp_rootv1p1p2"
+          xmlns:adlcp="http://www.adlnet.org/xsd/adlcp_rootv1p2"
+          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:schemaLocation="http://www.imsproject.org/xsd/imscp_rootv1p1p2 imscp_rootv1p1p2.xsd
+                              http://www.imsglobal.org/xsd/imsmd_rootv1p2p1 imsmd_rootv1p2p1.xsd
+                              http://www.adlnet.org/xsd/adlcp_rootv1p2 adlcp_rootv1p2.xsd">
+  <metadata><schema>ADL SCORM</schema><schemaversion>1.2</schemaversion></metadata>
+  <organizations default="ORG_G7_VOCAB">
+    <organization identifier="ORG_G7_VOCAB">
+      <title>Grade 7 Vocabulary Study &amp; Game Hub - T. Badria Alfalahi</title>
+      <item identifier="ITEM_1" identifierref="RES_1" isvisible="true">
+        <title>Grade 7 Vocabulary Quest (Units 1-3)</title>
+      </item>
+    </organization>
+  </organizations>
+  <resources>
+    <resource identifier="RES_1" type="webcontent" adlcp:scormtype="sco" href="index.html">
+      <file href="index.html"/>
+    </resource>
+  </resources>
+</manifest>`;
+            const zip = new JSZip();
+            zip.file("imsmanifest.xml", manifestXML);
+            zip.file("index.html", "<!DOCTYPE html>\n" + document.documentElement.outerHTML);
+            const blob = await zip.generateAsync({ type: "blob" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "Grade7_Vocabulary_Quest_T_Badria_Alfalahi_SCORM.zip";
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            playSound('levelup');
+            showToast('SCORM Package Downloaded!', 'Ready to upload directly to Moodle or your LMS.', 'correct');
+        }
+
+        window.onload = function() {
+            initSCORM();
+            selectUnit('u1');
+        };
+    </script>
+</body>
+</html>
